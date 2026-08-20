@@ -1,0 +1,187 @@
+import React, { useEffect, useState } from "react";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import { ConfirmDialog } from "../components/ConfirmDialog";
+import { ApiError } from "../services/api";
+import { menusApi } from "../services/resources";
+import { CATEGORY_LABELS_PLURAL, CATEGORY_ORDER, Menu } from "../types";
+
+function formatDate(iso: string): string {
+  return new Date(iso + "T00:00:00").toLocaleDateString(undefined, {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+}
+
+export function MenuView() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const [menu, setMenu] = useState<Menu | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(
+    (location.state as { message?: string })?.message ?? null
+  );
+
+  const [showCopyDialog, setShowCopyDialog] = useState(false);
+  const [copyTargetDate, setCopyTargetDate] = useState("");
+  const [copyError, setCopyError] = useState<string | null>(null);
+  const [pendingOverwrite, setPendingOverwrite] = useState(false);
+  const [copying, setCopying] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+
+  function load() {
+    setLoading(true);
+    menusApi
+      .get(Number(id))
+      .then(setMenu)
+      .catch(() => setError("Unable to load this menu."))
+      .finally(() => setLoading(false));
+  }
+
+  useEffect(load, [id]);
+
+  async function runCopy(overwrite: boolean) {
+    if (!menu || !copyTargetDate) return;
+    setCopying(true);
+    setCopyError(null);
+    try {
+      const created = await menusApi.copy(menu.id, copyTargetDate, overwrite);
+      setShowCopyDialog(false);
+      setPendingOverwrite(false);
+      navigate(`/menus/${created.id}`, { state: { message: `Menu copied to ${copyTargetDate}.` } });
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 409) {
+        setPendingOverwrite(true);
+      } else {
+        setCopyError(err instanceof Error ? err.message : "Unable to copy the menu.");
+      }
+    } finally {
+      setCopying(false);
+    }
+  }
+
+  async function handleDelete() {
+    if (!menu) return;
+    try {
+      await menusApi.remove(menu.id);
+      navigate("/menus");
+    } catch {
+      setError("Unable to delete this menu.");
+      setShowDeleteConfirm(false);
+    }
+  }
+
+  if (loading) return <div className="loading-state">Loading...</div>;
+  if (error) return <div className="alert alert-error">{error}</div>;
+  if (!menu) return null;
+
+  return (
+    <div>
+      <div className="page-header">
+        <div>
+          <h1 style={{ marginBottom: "0.2rem" }}>{menu.title}</h1>
+          <div className="text-muted">{formatDate(menu.date)}</div>
+        </div>
+        <div className="btn-row">
+          <Link className="btn btn-secondary" to={`/menus/${menu.id}/edit`}>
+            Edit
+          </Link>
+          <button className="btn btn-secondary" onClick={() => setShowCopyDialog(true)}>
+            Duplicate to Another Date
+          </button>
+          <Link className="btn btn-secondary" to={`/print/menu/${menu.id}`}>
+            Preview / Print
+          </Link>
+          <button className="btn btn-danger" onClick={() => setShowDeleteConfirm(true)}>
+            Delete
+          </button>
+        </div>
+      </div>
+
+      {message && <div className="alert alert-success">{message}</div>}
+
+      <div className="card">
+        <strong>{menu.dishes.length} dishes selected</strong>
+      </div>
+
+      {CATEGORY_ORDER.map((category) => {
+        const items = menu.dishes.filter((d) => d.dish.category === category);
+        if (items.length === 0) return null;
+        return (
+          <div className="card" key={category}>
+            <h3 style={{ marginTop: 0 }}>{CATEGORY_LABELS_PLURAL[category]}</h3>
+            {items.map((item) => (
+              <div className="menu-dish-row" key={item.dish_id}>
+                <span className="dish-name">{item.dish.name}</span>
+                <span className="dish-price">€{item.dish.price.toFixed(2)}</span>
+              </div>
+            ))}
+          </div>
+        );
+      })}
+
+      {showCopyDialog && (
+        <div className="modal-backdrop" onClick={() => setShowCopyDialog(false)}>
+          <div className="modal" onClick={(e) => e.stopPropagation()}>
+            <h3 style={{ marginTop: 0 }}>Copy Menu</h3>
+            {copyError && <div className="alert alert-error">{copyError}</div>}
+
+            <div className="form-field">
+              <label>Source</label>
+              <div>{formatDate(menu.date)} — {menu.title}</div>
+            </div>
+
+            <div className="form-field">
+              <label htmlFor="copy-target-date">Destination date</label>
+              <input
+                id="copy-target-date"
+                type="date"
+                value={copyTargetDate}
+                onChange={(e) => {
+                  setCopyTargetDate(e.target.value);
+                  setPendingOverwrite(false);
+                }}
+              />
+            </div>
+
+            {pendingOverwrite && (
+              <div className="alert alert-error">
+                A menu already exists for {copyTargetDate}. Copying will replace it. Continue?
+              </div>
+            )}
+
+            <div className="form-actions">
+              {pendingOverwrite ? (
+                <button className="btn btn-danger" onClick={() => runCopy(true)} disabled={copying}>
+                  {copying ? "Copying..." : "Overwrite and Copy"}
+                </button>
+              ) : (
+                <button className="btn" onClick={() => runCopy(false)} disabled={copying || !copyTargetDate}>
+                  {copying ? "Copying..." : "Copy Menu"}
+                </button>
+              )}
+              <button className="btn btn-secondary" onClick={() => setShowCopyDialog(false)} disabled={copying}>
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showDeleteConfirm && (
+        <ConfirmDialog
+          title="Delete Menu"
+          message={`Delete the menu for ${formatDate(menu.date)}? This cannot be undone.`}
+          confirmLabel="Delete"
+          danger
+          onConfirm={handleDelete}
+          onCancel={() => setShowDeleteConfirm(false)}
+        />
+      )}
+    </div>
+  );
+}

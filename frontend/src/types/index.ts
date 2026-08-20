@@ -1,0 +1,104 @@
+export type DishCategory = "APPETIZER" | "MAIN_COURSE" | "SIDE" | "DESSERT";
+
+export const CATEGORY_ORDER: DishCategory[] = [
+  "APPETIZER",
+  "MAIN_COURSE",
+  "SIDE",
+  "DESSERT",
+];
+
+export const CATEGORY_LABELS: Record<DishCategory, string> = {
+  APPETIZER: "Appetizer",
+  MAIN_COURSE: "Main Course",
+  SIDE: "Side",
+  DESSERT: "Dessert",
+};
+
+export const CATEGORY_LABELS_PLURAL: Record<DishCategory, string> = {
+  APPETIZER: "Appetizers",
+  MAIN_COURSE: "Main Courses",
+  SIDE: "Sides",
+  DESSERT: "Desserts",
+};
+
+export interface Allergen {
+  id: number;
+  name: string;
+}
+
+export interface Dish {
+  id: number;
+  name: string;
+  description: string | null;
+  category: DishCategory;
+  price: number;
+  cost: number;
+  active: boolean;
+  created_at: string;
+  updated_at: string;
+  allergens: Allergen[];
+}
+
+export interface DishInput {
+  name: string;
+  description: string | null;
+  category: DishCategory;
+  price: number;
+  cost: number;
+  active: boolean;
+  allergen_ids: number[];
+}
+
+export interface MenuDishEntry {
+  dish_id: number;
+  display_order: number;
+  dish: Dish;
+}
+
+export interface Menu {
+  id: number;
+  date: string;
+  title: string;
+  created_at: string;
+  updated_at: string;
+  dishes: MenuDishEntry[];
+}
+
+export interface MenuSummary {
+  id: number;
+  date: string;
+  title: string;
+  dish_count: number;
+}
+
+export interface MenuDishInputItem {
+  dish_id: number;
+  display_order: number;
+}
+
+export interface MenuInput {
+  date: string;
+  title: string;
+  dish_ids: MenuDishInputItem[];
+}
+
+export interface Restaurant {
+  id: number;
+  name: string;
+  address: string | null;
+  phone: string | null;
+  email: string | null;
+  website: string | null;
+  description: string | null;
+  image_url: string | null;
+}
+
+export interface RestaurantInput {
+  name: string;
+  address: string | null;
+  phone: string | null;
+  email: string | null;
+  website: string | null;
+  description: string | null;
+  image_url: string | null;
+}

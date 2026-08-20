@@ -1,0 +1,178 @@
+.print-page-outer {
+  background: #ddd8d0;
+  min-height: 100vh;
+  padding: 2rem 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.print-toolbar {
+  width: 100%;
+  max-width: 210mm;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.a4-sheet {
+  background: white;
+  width: 210mm;
+  min-height: 297mm;
+  max-width: 100%;
+  padding: 18mm 16mm;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+  color: #1c1a17;
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+.menu-header {
+  text-align: center;
+  margin-bottom: 10mm;
+  border-bottom: 2px solid #7a2e2e;
+  padding-bottom: 6mm;
+}
+
+.menu-header img {
+  max-height: 28mm;
+  max-width: 60mm;
+  object-fit: contain;
+  margin-bottom: 4mm;
+}
+
+.menu-header .restaurant-name {
+  font-size: 22pt;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #5e2222;
+  margin: 0 0 2mm 0;
+}
+
+.menu-header .restaurant-meta {
+  font-size: 9.5pt;
+  color: #444;
+  margin: 1mm 0;
+}
+
+.menu-header .menu-title {
+  margin-top: 4mm;
+  font-size: 13pt;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-weight: 600;
+}
+
+.menu-header .menu-date {
+  font-size: 10.5pt;
+  color: #555;
+  margin-top: 1mm;
+}
+
+.menu-category {
+  margin-bottom: 7mm;
+  break-inside: avoid;
+}
+
+.menu-category h2 {
+  font-size: 13pt;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #7a2e2e;
+  border-bottom: 1px solid #d8cfc4;
+  padding-bottom: 1.5mm;
+  margin: 0 0 3mm 0;
+}
+
+.menu-dish {
+  margin-bottom: 3.5mm;
+  break-inside: avoid;
+  display: flex;
+  justify-content: space-between;
+  gap: 6mm;
+}
+
+.menu-dish-main {
+  flex: 1;
+}
+
+.menu-dish-name-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4mm;
+}
+
+.menu-dish-name {
+  font-size: 11.5pt;
+  font-weight: 700;
+}
+
+.menu-dish-price {
+  font-size: 11.5pt;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.menu-dish-description {
+  font-size: 9.5pt;
+  color: #555;
+  font-style: italic;
+  margin-top: 0.5mm;
+}
+
+.menu-dish-allergens {
+  font-size: 8pt;
+  color: #7a2e2e;
+  margin-top: 0.8mm;
+}
+
+.menu-empty-note {
+  text-align: center;
+  color: #888;
+  font-style: italic;
+  margin: 10mm 0;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 0;
+  }
+
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    background: white;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-page-outer {
+    background: white;
+    padding: 0;
+    display: block;
+  }
+
+  .a4-sheet {
+    box-shadow: none;
+    width: auto;
+    min-height: 0;
+    margin: 0;
+    padding: 14mm 16mm;
+  }
+
+  .menu-category {
+    page-break-inside: avoid;
+  }
+
+  .menu-dish {
+    page-break-inside: avoid;
+  }
+}
