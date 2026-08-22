@@ -23,6 +23,7 @@ class DishCategory(str, enum.Enum):
     MAIN_COURSE = "MAIN_COURSE"
     SIDE = "SIDE"
     DESSERT = "DESSERT"
+    BAR = "BAR"
 
 
 dish_allergens = Table(

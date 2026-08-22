@@ -22,18 +22,21 @@ export const CATEGORY_LABELS_PLURAL_I18N: Record<PrintLanguage, Record<DishCateg
     MAIN_COURSE: "Primi e Secondi",
     SIDE: "Contorni",
     DESSERT: "Dolci",
+    BAR: "Bar",
   },
   en: {
     APPETIZER: "Appetizers",
     MAIN_COURSE: "Main Courses",
     SIDE: "Sides",
     DESSERT: "Desserts",
+    BAR: "Bar",
   },
   de: {
     APPETIZER: "Vorspeisen",
     MAIN_COURSE: "Hauptgerichte",
     SIDE: "Beilagen",
     DESSERT: "Desserts",
+    BAR: "Bar",
   },
 };
 

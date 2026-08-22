@@ -62,12 +62,70 @@ def _ensure_dish_translation_columns() -> None:
                 conn.execute(text(f"ALTER TABLE dishes ADD COLUMN {column_name} {column_type}"))
 
 
+def _ensure_bar_dish_category() -> None:
+    with engine.begin() as conn:
+        exists = conn.execute(
+            text(
+                "SELECT 1 FROM pg_enum e JOIN pg_type t ON e.enumtypid = t.oid "
+                "WHERE t.typname = 'dish_category' AND e.enumlabel = 'BAR'"
+            )
+        ).first()
+        if exists is None:
+            conn.execute(text("ALTER TYPE dish_category ADD VALUE 'BAR'"))
+
+
+def _ensure_menu_type_column() -> None:
+    inspector = inspect(engine)
+    if "menus" not in inspector.get_table_names():
+        return
+
+    with engine.begin() as conn:
+        type_exists = conn.execute(
+            text("SELECT 1 FROM pg_type WHERE typname = 'menu_type'")
+        ).first()
+        if type_exists is None:
+            conn.execute(text("CREATE TYPE menu_type AS ENUM ('FOOD', 'BAR')"))
+
+    existing_columns = {col["name"] for col in inspector.get_columns("menus")}
+    if "menu_type" not in existing_columns:
+        with engine.begin() as conn:
+            conn.execute(
+                text("ALTER TABLE menus ADD COLUMN menu_type menu_type NOT NULL DEFAULT 'FOOD'")
+            )
+
+    with engine.begin() as conn:
+        old_unique_cols = conn.execute(
+            text(
+                "SELECT tc.constraint_name FROM information_schema.table_constraints tc "
+                "JOIN information_schema.constraint_column_usage ccu "
+                "ON tc.constraint_name = ccu.constraint_name "
+                "WHERE tc.table_name = 'menus' AND tc.constraint_type = 'UNIQUE' "
+                "AND ccu.column_name = 'date' AND tc.constraint_name != 'uq_menu_date_type'"
+            )
+        ).fetchall()
+        for row in old_unique_cols:
+            conn.execute(text(f'ALTER TABLE menus DROP CONSTRAINT "{row[0]}"'))
+
+        new_constraint_exists = conn.execute(
+            text(
+                "SELECT 1 FROM information_schema.table_constraints "
+                "WHERE table_name = 'menus' AND constraint_name = 'uq_menu_date_type'"
+            )
+        ).first()
+        if new_constraint_exists is None:
+            conn.execute(
+                text("ALTER TABLE menus ADD CONSTRAINT uq_menu_date_type UNIQUE (date, menu_type)")
+            )
+
+
 def _wait_for_db_and_init(retries: int = 30, delay_seconds: float = 2.0) -> None:
     last_error = None
     for attempt in range(1, retries + 1):
         try:
             Base.metadata.create_all(bind=engine)
             _ensure_dish_translation_columns()
+            _ensure_bar_dish_category()
+            _ensure_menu_type_column()
             db = SessionLocal()
             try:
                 seed_database(db)

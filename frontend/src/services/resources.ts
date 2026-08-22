@@ -30,9 +30,15 @@ export const allergensApi = {
 };
 
 export const menusApi = {
-  list: () => api.get<MenuSummary[]>("/api/menus"),
+  list: (params?: { menu_type?: string }) => {
+    const query = new URLSearchParams();
+    if (params?.menu_type) query.set("menu_type", params.menu_type);
+    const qs = query.toString();
+    return api.get<MenuSummary[]>(`/api/menus${qs ? `?${qs}` : ""}`);
+  },
   get: (id: number) => api.get<Menu>(`/api/menus/${id}`),
-  getByDate: (date: string) => api.get<Menu>(`/api/menus/date/${date}`),
+  getByDate: (date: string, menuType: string = "FOOD") =>
+    api.get<Menu>(`/api/menus/date/${date}?menu_type=${menuType}`),
   create: (data: MenuInput) => api.post<Menu>("/api/menus", data),
   update: (id: number, data: MenuInput) => api.put<Menu>(`/api/menus/${id}`, data),
   remove: (id: number) => api.del<void>(`/api/menus/${id}`),

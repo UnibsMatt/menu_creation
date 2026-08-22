@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.models.allergen import Allergen
 from app.models.dish import Dish, DishCategory
-from app.models.menu import Menu, MenuDish
+from app.models.menu import Menu, MenuDish, MenuType
 from app.models.restaurant import Restaurant
 
 ALLERGEN_NAMES = [
@@ -364,6 +364,58 @@ SAMPLE_DISHES = [
         cost=0,
         allergens=[],
     ),
+
+    # -------------------------------------------------------------------
+    # BAR
+    # -------------------------------------------------------------------
+    dict(
+        name="Caffè",
+        description="Espresso italiano.",
+        category=DishCategory.BAR,
+        price=0,
+        cost=0,
+        allergens=[],
+    ),
+    dict(
+        name="Cappuccino",
+        description="Cappuccino con schiuma di latte.",
+        category=DishCategory.BAR,
+        price=0,
+        cost=0,
+        allergens=[],
+    ),
+    dict(
+        name="Acqua Naturale/Frizzante",
+        description="Bottiglia d'acqua naturale o frizzante.",
+        category=DishCategory.BAR,
+        price=0,
+        cost=0,
+        allergens=[],
+    ),
+    dict(
+        name="Birra alla Spina",
+        description="Birra alla spina, piccola o media.",
+        category=DishCategory.BAR,
+        price=0,
+        cost=0,
+        allergens=[],
+    ),
+    dict(
+        name="Bibite in Lattina",
+        description="Selezione di bibite in lattina.",
+        category=DishCategory.BAR,
+        price=0,
+        cost=0,
+        allergens=[],
+    ),
+    dict(
+        name="Calice di Vino",
+        description="Vino rosso o bianco della casa.",
+        category=DishCategory.BAR,
+        price=0,
+        cost=0,
+        allergens=[],
+    ),
 ]
 
 
@@ -426,8 +478,8 @@ def _seed_menus(db: Session, dish_by_name: dict) -> None:
     if db.query(Menu).first() is not None:
         return
 
-    def make_menu(menu_date: date, title: str, names: list[str]) -> None:
-        menu = Menu(date=menu_date, title=title)
+    def make_menu(menu_date: date, title: str, names: list[str], menu_type: MenuType = MenuType.FOOD) -> None:
+        menu = Menu(date=menu_date, title=title, menu_type=menu_type)
         menu.dishes = [
             MenuDish(dish_id=dish_by_name[name].id, display_order=i)
             for i, name in enumerate(names)
@@ -459,5 +511,18 @@ def _seed_menus(db: Session, dish_by_name: dict) -> None:
             "Patate al forno",
             "Panna cotta",
         ],
+    )
+    make_menu(
+        today,
+        "Menu Bar",
+        [
+            "Caffè",
+            "Cappuccino",
+            "Acqua Naturale/Frizzante",
+            "Birra alla Spina",
+            "Bibite in Lattina",
+            "Calice di Vino",
+        ],
+        menu_type=MenuType.BAR,
     )
     db.commit()

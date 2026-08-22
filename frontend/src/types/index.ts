@@ -1,10 +1,11 @@
-export type DishCategory = "APPETIZER" | "MAIN_COURSE" | "SIDE" | "DESSERT";
+export type DishCategory = "APPETIZER" | "MAIN_COURSE" | "SIDE" | "DESSERT" | "BAR";
 
 export const CATEGORY_ORDER: DishCategory[] = [
   "APPETIZER",
   "MAIN_COURSE",
   "SIDE",
   "DESSERT",
+  "BAR",
 ];
 
 export const CATEGORY_LABELS: Record<DishCategory, string> = {
@@ -12,6 +13,7 @@ export const CATEGORY_LABELS: Record<DishCategory, string> = {
   MAIN_COURSE: "Piatto Principale",
   SIDE: "Contorno",
   DESSERT: "Dolce",
+  BAR: "Bar",
 };
 
 export const CATEGORY_LABELS_PLURAL: Record<DishCategory, string> = {
@@ -19,7 +21,22 @@ export const CATEGORY_LABELS_PLURAL: Record<DishCategory, string> = {
   MAIN_COURSE: "Piatti Principali",
   SIDE: "Contorni",
   DESSERT: "Dolci",
+  BAR: "Bar",
 };
+
+export type MenuType = "FOOD" | "BAR";
+
+export const MENU_TYPE_LABELS: Record<MenuType, string> = {
+  FOOD: "Cucina",
+  BAR: "Bar",
+};
+
+export const FOOD_CATEGORY_ORDER: DishCategory[] = CATEGORY_ORDER.filter((c) => c !== "BAR");
+export const BAR_CATEGORY_ORDER: DishCategory[] = ["BAR"];
+
+export function categoriesForMenuType(menuType: MenuType): DishCategory[] {
+  return menuType === "BAR" ? BAR_CATEGORY_ORDER : FOOD_CATEGORY_ORDER;
+}
 
 export interface Allergen {
   id: number;
@@ -67,6 +84,7 @@ export interface Menu {
   id: number;
   date: string;
   title: string;
+  menu_type: MenuType;
   created_at: string;
   updated_at: string;
   dishes: MenuDishEntry[];
@@ -76,6 +94,7 @@ export interface MenuSummary {
   id: number;
   date: string;
   title: string;
+  menu_type: MenuType;
   dish_count: number;
 }
 
@@ -87,6 +106,7 @@ export interface MenuDishInputItem {
 export interface MenuInput {
   date: string;
   title: string;
+  menu_type: MenuType;
   dish_ids: MenuDishInputItem[];
 }
 

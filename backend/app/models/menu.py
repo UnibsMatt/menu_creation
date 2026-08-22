@@ -1,9 +1,12 @@
+import enum
+
 from sqlalchemy import (
     Column,
     Integer,
     String,
     Date,
     DateTime,
+    Enum,
     ForeignKey,
     UniqueConstraint,
     func,
@@ -13,12 +16,19 @@ from sqlalchemy.orm import relationship
 from app.database import Base
 
 
+class MenuType(str, enum.Enum):
+    FOOD = "FOOD"
+    BAR = "BAR"
+
+
 class Menu(Base):
     __tablename__ = "menus"
+    __table_args__ = (UniqueConstraint("date", "menu_type", name="uq_menu_date_type"),)
 
     id = Column(Integer, primary_key=True, index=True)
-    date = Column(Date, nullable=False, unique=True, index=True)
+    date = Column(Date, nullable=False, index=True)
     title = Column(String(200), nullable=False, default="Daily Menu")
+    menu_type = Column(Enum(MenuType, name="menu_type"), nullable=False, default=MenuType.FOOD, server_default=MenuType.FOOD.value)
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 

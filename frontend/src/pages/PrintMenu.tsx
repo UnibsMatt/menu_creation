@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import "../styles/print.css";
 import { menusApi, restaurantApi } from "../services/resources";
-import { CATEGORY_ORDER, Menu, Restaurant, Allergen } from "../types";
+import { categoriesForMenuType, Menu, Restaurant, Allergen } from "../types";
 import { getAllergenIcon } from "../utils/allergenIcons";
 import {
   CATEGORY_LABELS_PLURAL_I18N,
@@ -103,7 +103,7 @@ export function PrintMenu() {
 
         {menu.dishes.length === 0 && <div className="menu-empty-note">{t.noDishes}</div>}
 
-        {CATEGORY_ORDER.map((category) => {
+        {categoriesForMenuType(menu.menu_type).map((category) => {
           const items = menu.dishes.filter((d) => d.dish.category === category);
           if (items.length === 0) return null;
           return (
@@ -111,7 +111,7 @@ export function PrintMenu() {
               <h2>{CATEGORY_LABELS_PLURAL_I18N[lang][category]}</h2>
               <div
                 className={
-                  category === "SIDE" || category === "DESSERT"
+                  category === "SIDE" || category === "DESSERT" || category === "BAR"
                     ? "menu-dish-list menu-dish-list-compact"
                     : "menu-dish-list"
                 }

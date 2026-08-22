@@ -3,7 +3,7 @@ import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { MenuDishSelector } from "../components/MenuDishSelector";
 import { ApiError } from "../services/api";
 import { dishesApi, menusApi } from "../services/resources";
-import { Dish, MenuDishInputItem, MenuSummary } from "../types";
+import { categoriesForMenuType, Dish, MenuDishInputItem, MenuSummary, MenuType } from "../types";
 
 function todayIso(): string {
   const now = new Date();
@@ -18,8 +18,11 @@ export function MenuFormPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
+  const initialMenuType: MenuType = searchParams.get("type") === "BAR" ? "BAR" : "FOOD";
+
   const [date, setDate] = useState(searchParams.get("date") || todayIso());
-  const [title, setTitle] = useState("Menu Giornaliero");
+  const [menuType, setMenuType] = useState<MenuType>(initialMenuType);
+  const [title, setTitle] = useState(initialMenuType === "BAR" ? "Menu Bar" : "Menu Giornaliero");
   const [selected, setSelected] = useState<MenuDishInputItem[]>([]);
   const [dishes, setDishes] = useState<Dish[]>([]);
   const [previousMenus, setPreviousMenus] = useState<MenuSummary[]>([]);
@@ -49,9 +52,13 @@ export function MenuFormPage() {
     ])
       .then(([allDishes, menuList, currentMenu]) => {
         if (cancelled) return;
+        const effectiveType = currentMenu?.menu_type ?? menuType;
         setDishes(allDishes);
-        setPreviousMenus(menuList.filter((m) => isNew || m.id !== Number(id)));
+        setPreviousMenus(
+          menuList.filter((m) => (isNew || m.id !== Number(id)) && m.menu_type === effectiveType)
+        );
         if (currentMenu) {
+          setMenuType(currentMenu.menu_type);
           setDate(currentMenu.date);
           setTitle(currentMenu.title);
           setSelected(
@@ -71,6 +78,12 @@ export function MenuFormPage() {
     const dishById = new Map(dishes.map((d) => [d.id, d]));
     return selected.reduce((sum, s) => sum + (dishById.get(s.dish_id)?.price ?? 0), 0);
   }, [selected, dishes]);
+
+  const menuCategories = useMemo(() => categoriesForMenuType(menuType), [menuType]);
+  const visibleDishes = useMemo(
+    () => dishes.filter((d) => menuCategories.includes(d.category)),
+    [dishes, menuCategories]
+  );
 
   function handleSelectionChange(next: MenuDishInputItem[]) {
     setSelected(next);
@@ -99,7 +112,12 @@ export function MenuFormPage() {
     }
     setSaving(true);
     try {
-      const payload = { date, title: title.trim() || "Menu Giornaliero", dish_ids: selected };
+      const payload = {
+        date,
+        title: title.trim() || (menuType === "BAR" ? "Menu Bar" : "Menu Giornaliero"),
+        menu_type: menuType,
+        dish_ids: selected,
+      };
       const menu = isNew ? await menusApi.create(payload) : await menusApi.update(Number(id), payload);
       setDirty(false);
       navigate(`/menus/${menu.id}`, { state: { message: "Menu salvato." } });
@@ -128,7 +146,15 @@ export function MenuFormPage() {
   return (
     <div>
       <div className="page-header">
-        <h1>{isNew ? "Nuovo Menu Giornaliero" : "Modifica Menu Giornaliero"}</h1>
+        <h1>
+          {isNew
+            ? menuType === "BAR"
+              ? "Nuovo Menu Bar"
+              : "Nuovo Menu Giornaliero"
+            : menuType === "BAR"
+            ? "Modifica Menu Bar"
+            : "Modifica Menu Giornaliero"}
+        </h1>
       </div>
 
       {error && <div className="alert alert-error">{error}</div>}
@@ -159,6 +185,32 @@ export function MenuFormPage() {
               }}
             />
           </div>
+          {isNew ? (
+            <div className="form-field" style={{ marginBottom: 0 }}>
+              <label htmlFor="menu-type">Tipo di Menu</label>
+              <select
+                id="menu-type"
+                value={menuType}
+                onChange={(e) => {
+                  const nextType = e.target.value as MenuType;
+                  setMenuType(nextType);
+                  setSelected([]);
+                  if (!title.trim() || title === "Menu Giornaliero" || title === "Menu Bar") {
+                    setTitle(nextType === "BAR" ? "Menu Bar" : "Menu Giornaliero");
+                  }
+                  setDirty(true);
+                }}
+              >
+                <option value="FOOD">Cucina</option>
+                <option value="BAR">Bar</option>
+              </select>
+            </div>
+          ) : (
+            <div className="form-field" style={{ marginBottom: 0 }}>
+              <label>Tipo di Menu</label>
+              <div style={{ paddingTop: "0.5rem" }}>{menuType === "BAR" ? "Bar" : "Cucina"}</div>
+            </div>
+          )}
           {isNew && (
             <div className="form-field" style={{ marginBottom: 0 }}>
               <label htmlFor="copy-source">Copia da un menu precedente</label>
@@ -189,12 +241,19 @@ export function MenuFormPage() {
       </div>
 
       <div className="card">
-        {dishes.length === 0 ? (
+        {visibleDishes.length === 0 ? (
           <div className="empty-state">
-            Nessun piatto attivo disponibile. Aggiungi prima dei piatti nella sezione Piatti.
+            {menuType === "BAR"
+              ? "Nessun piatto Bar attivo disponibile. Aggiungi prima dei piatti con categoria Bar nella sezione Piatti."
+              : "Nessun piatto attivo disponibile. Aggiungi prima dei piatti nella sezione Piatti."}
           </div>
         ) : (
-          <MenuDishSelector dishes={dishes} selected={selected} onChange={handleSelectionChange} />
+          <MenuDishSelector
+            dishes={visibleDishes}
+            selected={selected}
+            onChange={handleSelectionChange}
+            categories={menuCategories}
+          />
         )}
       </div>
 

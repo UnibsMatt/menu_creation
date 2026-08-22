@@ -3,6 +3,7 @@ from typing import List, Optional
 
 from pydantic import BaseModel
 
+from app.models.menu import MenuType
 from app.schemas.dish import DishResponse
 
 
@@ -14,6 +15,7 @@ class MenuDishInput(BaseModel):
 class MenuBase(BaseModel):
     date: date
     title: str = "Daily Menu"
+    menu_type: MenuType = MenuType.FOOD
 
 
 class MenuCreate(MenuBase):
@@ -36,6 +38,7 @@ class MenuResponse(BaseModel):
     id: int
     date: date
     title: str
+    menu_type: MenuType
     created_at: datetime
     updated_at: datetime
     dishes: List[MenuDishResponse] = []
@@ -47,6 +50,7 @@ class MenuSummaryResponse(BaseModel):
     id: int
     date: date
     title: str
+    menu_type: MenuType
     dish_count: int
 
     model_config = {"from_attributes": True}

@@ -3,6 +3,7 @@ import {
   CATEGORY_LABELS_PLURAL,
   CATEGORY_ORDER,
   Dish,
+  DishCategory,
   MenuDishInputItem,
 } from "../types";
 
@@ -10,9 +11,15 @@ interface MenuDishSelectorProps {
   dishes: Dish[];
   selected: MenuDishInputItem[];
   onChange: (selected: MenuDishInputItem[]) => void;
+  categories?: DishCategory[];
 }
 
-export function MenuDishSelector({ dishes, selected, onChange }: MenuDishSelectorProps) {
+export function MenuDishSelector({
+  dishes,
+  selected,
+  onChange,
+  categories = CATEGORY_ORDER,
+}: MenuDishSelectorProps) {
   const dishById = new Map(dishes.map((d) => [d.id, d]));
   const selectedIds = new Set(selected.map((s) => s.dish_id));
 
@@ -50,7 +57,7 @@ export function MenuDishSelector({ dishes, selected, onChange }: MenuDishSelecto
 
   return (
     <div>
-      {CATEGORY_ORDER.map((category) => {
+      {categories.map((category) => {
         const categoryDishes = dishes.filter((d) => d.category === category);
         if (categoryDishes.length === 0) return null;
 

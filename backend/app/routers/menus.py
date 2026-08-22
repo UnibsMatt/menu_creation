@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session, joinedload
 from app.auth import get_current_username
 from app.database import get_db
 from app.models.dish import Dish
-from app.models.menu import Menu, MenuDish
+from app.models.menu import Menu, MenuDish, MenuType
 from app.schemas.menu import (
     MenuCopyRequest,
     MenuCreate,
@@ -51,19 +51,21 @@ def _apply_dishes(db: Session, menu: Menu, dish_ids) -> None:
 @router.get("", response_model=List[MenuSummaryResponse])
 def list_menus(
     limit: int = Query(default=50, le=200),
+    menu_type: Optional[MenuType] = None,
     db: Session = Depends(get_db),
     username: str = Depends(get_current_username),
 ):
-    rows = (
-        db.query(Menu.id, Menu.date, Menu.title, func.count(MenuDish.id).label("dish_count"))
+    query = (
+        db.query(Menu.id, Menu.date, Menu.title, Menu.menu_type, func.count(MenuDish.id).label("dish_count"))
         .outerjoin(MenuDish, MenuDish.menu_id == Menu.id)
-        .group_by(Menu.id)
-        .order_by(Menu.date.desc())
-        .limit(limit)
-        .all()
     )
+    if menu_type is not None:
+        query = query.filter(Menu.menu_type == menu_type)
+    rows = query.group_by(Menu.id).order_by(Menu.date.desc()).limit(limit).all()
     return [
-        MenuSummaryResponse(id=row.id, date=row.date, title=row.title, dish_count=row.dish_count)
+        MenuSummaryResponse(
+            id=row.id, date=row.date, title=row.title, menu_type=row.menu_type, dish_count=row.dish_count
+        )
         for row in rows
     ]
 
@@ -71,10 +73,11 @@ def list_menus(
 @router.get("/date/{menu_date}", response_model=MenuResponse)
 def get_menu_by_date(
     menu_date: date_type,
+    menu_type: MenuType = MenuType.FOOD,
     db: Session = Depends(get_db),
     username: str = Depends(get_current_username),
 ):
-    menu = _menu_query(db).filter(Menu.date == menu_date).first()
+    menu = _menu_query(db).filter(Menu.date == menu_date, Menu.menu_type == menu_type).first()
     if menu is None:
         raise HTTPException(status_code=404, detail="No menu found for this date.")
     return menu
@@ -94,11 +97,15 @@ def create_menu(
     db: Session = Depends(get_db),
     username: str = Depends(get_current_username),
 ):
-    existing = db.query(Menu).filter(Menu.date == payload.date).first()
+    existing = (
+        db.query(Menu)
+        .filter(Menu.date == payload.date, Menu.menu_type == payload.menu_type)
+        .first()
+    )
     if existing is not None:
         raise HTTPException(status_code=409, detail="A menu already exists for this date.")
 
-    menu = Menu(date=payload.date, title=payload.title)
+    menu = Menu(date=payload.date, title=payload.title, menu_type=payload.menu_type)
     _apply_dishes(db, menu, payload.dish_ids)
     db.add(menu)
     db.commit()
@@ -117,13 +124,18 @@ def update_menu(
     if menu is None:
         raise HTTPException(status_code=404, detail="Menu not found.")
 
-    if payload.date != menu.date:
-        conflict = db.query(Menu).filter(Menu.date == payload.date, Menu.id != menu_id).first()
+    if payload.date != menu.date or payload.menu_type != menu.menu_type:
+        conflict = (
+            db.query(Menu)
+            .filter(Menu.date == payload.date, Menu.menu_type == payload.menu_type, Menu.id != menu_id)
+            .first()
+        )
         if conflict is not None:
             raise HTTPException(status_code=409, detail="A menu already exists for this date.")
 
     menu.date = payload.date
     menu.title = payload.title
+    menu.menu_type = payload.menu_type
     _apply_dishes(db, menu, payload.dish_ids)
     db.commit()
     db.refresh(menu)
@@ -151,7 +163,11 @@ def copy_menu(
     if source is None:
         raise HTTPException(status_code=404, detail="Source menu not found.")
 
-    target = db.query(Menu).filter(Menu.date == payload.target_date).first()
+    target = (
+        db.query(Menu)
+        .filter(Menu.date == payload.target_date, Menu.menu_type == source.menu_type)
+        .first()
+    )
     if target is not None and not payload.overwrite:
         raise HTTPException(
             status_code=409,
@@ -159,7 +175,7 @@ def copy_menu(
         )
 
     if target is None:
-        target = Menu(date=payload.target_date, title=source.title)
+        target = Menu(date=payload.target_date, title=source.title, menu_type=source.menu_type)
         db.add(target)
     else:
         target.title = source.title

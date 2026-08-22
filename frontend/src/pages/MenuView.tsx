@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { ApiError } from "../services/api";
 import { menusApi } from "../services/resources";
-import { CATEGORY_LABELS_PLURAL, CATEGORY_ORDER, Menu } from "../types";
+import { categoriesForMenuType, CATEGORY_LABELS_PLURAL, Menu, MENU_TYPE_LABELS } from "../types";
 
 function formatDate(iso: string): string {
   return new Date(iso + "T00:00:00").toLocaleDateString(undefined, {
@@ -83,7 +83,12 @@ export function MenuView() {
     <div>
       <div className="page-header">
         <div>
-          <h1 style={{ marginBottom: "0.2rem" }}>{menu.title}</h1>
+          <h1 style={{ marginBottom: "0.2rem" }}>
+            {menu.title}{" "}
+            <span className={menu.menu_type === "BAR" ? "badge badge-muted" : "badge badge-success"}>
+              {MENU_TYPE_LABELS[menu.menu_type]}
+            </span>
+          </h1>
           <div className="text-muted">{formatDate(menu.date)}</div>
         </div>
         <div className="btn-row">
@@ -108,7 +113,7 @@ export function MenuView() {
         <strong>{menu.dishes.length} piatti selezionati</strong>
       </div>
 
-      {CATEGORY_ORDER.map((category) => {
+      {categoriesForMenuType(menu.menu_type).map((category) => {
         const items = menu.dishes.filter((d) => d.dish.category === category);
         if (items.length === 0) return null;
         return (
