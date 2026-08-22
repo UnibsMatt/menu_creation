@@ -24,7 +24,7 @@ export function Login() {
       await login(username, password);
       navigate("/", { replace: true });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to log in. Please try again.");
+      setError(err instanceof Error ? err.message : "Impossibile accedere. Riprova.");
     } finally {
       setSubmitting(false);
     }
@@ -33,14 +33,14 @@ export function Login() {
   return (
     <div className="login-shell">
       <div className="login-card">
-        <h1>Restaurant Menu</h1>
+        <h1>Menu Ristorante</h1>
         <p className="text-muted" style={{ textAlign: "center", marginTop: "-0.5rem" }}>
-          Sign in to manage dishes and daily menus.
+          Accedi per gestire piatti e menu giornalieri.
         </p>
         {error && <div className="alert alert-error">{error}</div>}
         <form onSubmit={handleSubmit}>
           <div className="form-field">
-            <label htmlFor="username">Username</label>
+            <label htmlFor="username">Nome utente</label>
             <input
               id="username"
               type="text"
@@ -61,7 +61,7 @@ export function Login() {
             />
           </div>
           <button type="submit" className="btn" style={{ width: "100%" }} disabled={submitting}>
-            {submitting ? "Signing in..." : "Sign In"}
+            {submitting ? "Accesso in corso..." : "Accedi"}
           </button>
         </form>
       </div>

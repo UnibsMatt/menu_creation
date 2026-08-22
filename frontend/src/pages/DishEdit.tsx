@@ -15,7 +15,7 @@ export function DishEdit() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    allergensApi.list().then(setAllergens).catch(() => setError("Unable to load allergens."));
+    allergensApi.list().then(setAllergens).catch(() => setError("Impossibile caricare gli allergeni."));
   }, []);
 
   useEffect(() => {
@@ -23,37 +23,37 @@ export function DishEdit() {
     dishesApi
       .get(Number(id))
       .then(setDish)
-      .catch(() => setError("Unable to load this dish."))
+      .catch(() => setError("Impossibile caricare questo piatto."))
       .finally(() => setLoading(false));
   }, [id, isNew]);
 
   async function handleSubmit(data: DishInput) {
     if (isNew) {
       const created = await dishesApi.create(data);
-      navigate(`/dishes`, { state: { message: `"${created.name}" was created.` } });
+      navigate(`/dishes`, { state: { message: `"${created.name}" è stato creato.` } });
     } else {
       const updated = await dishesApi.update(Number(id), data);
-      navigate(`/dishes`, { state: { message: `"${updated.name}" was updated.` } });
+      navigate(`/dishes`, { state: { message: `"${updated.name}" è stato aggiornato.` } });
     }
   }
 
   return (
     <div>
       <div className="page-header">
-        <h1>{isNew ? "New Dish" : "Edit Dish"}</h1>
+        <h1>{isNew ? "Nuovo Piatto" : "Modifica Piatto"}</h1>
       </div>
 
       {error && <div className="alert alert-error">{error}</div>}
 
       {loading ? (
-        <div className="loading-state">Loading...</div>
+        <div className="loading-state">Caricamento...</div>
       ) : (
         <DishForm
           initial={dish ?? undefined}
           allergens={allergens}
           onSubmit={handleSubmit}
           onCancel={() => navigate("/dishes")}
-          submitLabel={isNew ? "Create Dish" : "Save Changes"}
+          submitLabel={isNew ? "Crea Piatto" : "Salva Modifiche"}
         />
       )}
     </div>

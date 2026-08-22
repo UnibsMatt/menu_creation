@@ -18,15 +18,53 @@
   flex-wrap: wrap;
 }
 
-.a4-sheet {
+.print-language-switcher {
+  display: inline-flex;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.print-language-btn {
+  border: none;
   background: white;
+  padding: 0.45rem 0.75rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  color: #444;
+  border-right: 1px solid #ccc;
+}
+
+.print-language-btn:last-child {
+  border-right: none;
+}
+
+.print-language-btn:hover {
+  background: #f2f2f2;
+}
+
+.print-language-btn.active {
+  background: #7a2e2e;
+  color: white;
+}
+
+.a4-sheet {
+  background-color: white;
+  background-image: linear-gradient(rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0.65)),
+    url("/background_menu.avif");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
   width: 210mm;
   min-height: 297mm;
   max-width: 100%;
   padding: 18mm 16mm;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
   color: #1c1a17;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: "Roboto", Arial, Helvetica, sans-serif;
 }
 
 .menu-header {
@@ -36,40 +74,32 @@
   padding-bottom: 6mm;
 }
 
+.restaurant-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4mm;
+  margin-bottom: 2mm;
+}
+
 .menu-header img {
-  max-height: 28mm;
-  max-width: 60mm;
+  max-height: 20mm;
+  max-width: 40mm;
   object-fit: contain;
-  margin-bottom: 4mm;
 }
 
 .menu-header .restaurant-name {
   font-size: 22pt;
   font-weight: 700;
   letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: #5e2222;
-  margin: 0 0 2mm 0;
+  margin: 0;
 }
 
 .menu-header .restaurant-meta {
   font-size: 9.5pt;
   color: #444;
   margin: 1mm 0;
-}
-
-.menu-header .menu-title {
-  margin-top: 4mm;
-  font-size: 13pt;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  font-weight: 600;
-}
-
-.menu-header .menu-date {
-  font-size: 10.5pt;
-  color: #555;
-  margin-top: 1mm;
 }
 
 .menu-category {
@@ -87,47 +117,97 @@
   margin: 0 0 3mm 0;
 }
 
+.menu-dish-list {
+  column-count: 2;
+  column-gap: 8mm;
+}
+
+.menu-dish-list-compact {
+  column-count: 3;
+  column-gap: 8mm;
+}
+
 .menu-dish {
-  margin-bottom: 3.5mm;
+  margin-bottom: 3mm;
   break-inside: avoid;
+  -webkit-column-break-inside: avoid;
   display: flex;
   justify-content: space-between;
-  gap: 6mm;
+  gap: 4mm;
 }
 
 .menu-dish-main {
   flex: 1;
+  min-width: 0;
 }
 
 .menu-dish-name-row {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  gap: 4mm;
+  gap: 3mm;
 }
 
 .menu-dish-name {
-  font-size: 11.5pt;
+  font-size: 9.5pt;
   font-weight: 700;
 }
 
 .menu-dish-price {
-  font-size: 11.5pt;
+  font-size: 9.5pt;
   font-weight: 700;
   white-space: nowrap;
 }
 
 .menu-dish-description {
-  font-size: 9.5pt;
+  font-size: 6.5pt;
   color: #555;
   font-style: italic;
   margin-top: 0.5mm;
 }
 
 .menu-dish-allergens {
-  font-size: 8pt;
-  color: #7a2e2e;
+  font-size: 7pt;
   margin-top: 0.8mm;
+  display: flex;
+  gap: 1mm;
+}
+
+.menu-allergen-legend {
+  margin-top: 8mm;
+  border-top: 1px solid #d8cfc4;
+  padding-top: 4mm;
+  break-inside: avoid;
+}
+
+.menu-allergen-legend h2 {
+  font-size: 11pt;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #7a2e2e;
+  margin: 0 0 3mm 0;
+}
+
+.menu-allergen-legend-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 1.5mm 3mm;
+}
+
+.menu-allergen-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 2mm;
+  font-size: 7pt;
+  color: #444;
+  break-inside: avoid;
+}
+
+.menu-allergen-legend-icon {
+  font-size: 8pt;
+  width: 5mm;
+  text-align: center;
+  flex-shrink: 0;
 }
 
 .menu-empty-note {
@@ -174,5 +254,9 @@
 
   .menu-dish {
     page-break-inside: avoid;
+  }
+
+  .menu-dish-list {
+    column-count: 2;
   }
 }

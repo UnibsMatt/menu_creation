@@ -14,23 +14,23 @@ export function Navbar() {
   return (
     <nav className="navbar no-print">
       <NavLink to="/" className="navbar-brand">
-        Restaurant Menu
+        Menu Ristorante
       </NavLink>
       <div className="navbar-links">
         <NavLink to="/" end className={({ isActive }) => (isActive ? "active" : "")}>
-          Dashboard
+          Bacheca
         </NavLink>
         <NavLink to="/dishes" className={({ isActive }) => (isActive ? "active" : "")}>
-          Dishes
+          Piatti
         </NavLink>
         <NavLink to="/menus" className={({ isActive }) => (isActive ? "active" : "")}>
-          Menus
+          Menu
         </NavLink>
         <NavLink to="/settings" className={({ isActive }) => (isActive ? "active" : "")}>
-          Settings
+          Impostazioni
         </NavLink>
-        <button onClick={handleLogout} title={username ? `Logged in as ${username}` : undefined}>
-          Logout
+        <button onClick={handleLogout} title={username ? `Accesso effettuato come ${username}` : undefined}>
+          Esci
         </button>
       </div>
     </nav>

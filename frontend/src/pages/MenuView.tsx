@@ -38,7 +38,7 @@ export function MenuView() {
     menusApi
       .get(Number(id))
       .then(setMenu)
-      .catch(() => setError("Unable to load this menu."))
+      .catch(() => setError("Impossibile caricare questo menu."))
       .finally(() => setLoading(false));
   }
 
@@ -52,12 +52,12 @@ export function MenuView() {
       const created = await menusApi.copy(menu.id, copyTargetDate, overwrite);
       setShowCopyDialog(false);
       setPendingOverwrite(false);
-      navigate(`/menus/${created.id}`, { state: { message: `Menu copied to ${copyTargetDate}.` } });
+      navigate(`/menus/${created.id}`, { state: { message: `Menu copiato al ${copyTargetDate}.` } });
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) {
         setPendingOverwrite(true);
       } else {
-        setCopyError(err instanceof Error ? err.message : "Unable to copy the menu.");
+        setCopyError(err instanceof Error ? err.message : "Impossibile copiare il menu.");
       }
     } finally {
       setCopying(false);
@@ -70,12 +70,12 @@ export function MenuView() {
       await menusApi.remove(menu.id);
       navigate("/menus");
     } catch {
-      setError("Unable to delete this menu.");
+      setError("Impossibile eliminare questo menu.");
       setShowDeleteConfirm(false);
     }
   }
 
-  if (loading) return <div className="loading-state">Loading...</div>;
+  if (loading) return <div className="loading-state">Caricamento...</div>;
   if (error) return <div className="alert alert-error">{error}</div>;
   if (!menu) return null;
 
@@ -88,16 +88,16 @@ export function MenuView() {
         </div>
         <div className="btn-row">
           <Link className="btn btn-secondary" to={`/menus/${menu.id}/edit`}>
-            Edit
+            Modifica
           </Link>
           <button className="btn btn-secondary" onClick={() => setShowCopyDialog(true)}>
-            Duplicate to Another Date
+            Duplica in un'Altra Data
           </button>
           <Link className="btn btn-secondary" to={`/print/menu/${menu.id}`}>
-            Preview / Print
+            Anteprima / Stampa
           </Link>
           <button className="btn btn-danger" onClick={() => setShowDeleteConfirm(true)}>
-            Delete
+            Elimina
           </button>
         </div>
       </div>
@@ -105,7 +105,7 @@ export function MenuView() {
       {message && <div className="alert alert-success">{message}</div>}
 
       <div className="card">
-        <strong>{menu.dishes.length} dishes selected</strong>
+        <strong>{menu.dishes.length} piatti selezionati</strong>
       </div>
 
       {CATEGORY_ORDER.map((category) => {
@@ -127,16 +127,16 @@ export function MenuView() {
       {showCopyDialog && (
         <div className="modal-backdrop" onClick={() => setShowCopyDialog(false)}>
           <div className="modal" onClick={(e) => e.stopPropagation()}>
-            <h3 style={{ marginTop: 0 }}>Copy Menu</h3>
+            <h3 style={{ marginTop: 0 }}>Copia Menu</h3>
             {copyError && <div className="alert alert-error">{copyError}</div>}
 
             <div className="form-field">
-              <label>Source</label>
+              <label>Origine</label>
               <div>{formatDate(menu.date)} — {menu.title}</div>
             </div>
 
             <div className="form-field">
-              <label htmlFor="copy-target-date">Destination date</label>
+              <label htmlFor="copy-target-date">Data di destinazione</label>
               <input
                 id="copy-target-date"
                 type="date"
@@ -150,22 +150,22 @@ export function MenuView() {
 
             {pendingOverwrite && (
               <div className="alert alert-error">
-                A menu already exists for {copyTargetDate}. Copying will replace it. Continue?
+                Esiste già un menu per il {copyTargetDate}. La copia lo sostituirà. Continuare?
               </div>
             )}
 
             <div className="form-actions">
               {pendingOverwrite ? (
                 <button className="btn btn-danger" onClick={() => runCopy(true)} disabled={copying}>
-                  {copying ? "Copying..." : "Overwrite and Copy"}
+                  {copying ? "Copia in corso..." : "Sovrascrivi e Copia"}
                 </button>
               ) : (
                 <button className="btn" onClick={() => runCopy(false)} disabled={copying || !copyTargetDate}>
-                  {copying ? "Copying..." : "Copy Menu"}
+                  {copying ? "Copia in corso..." : "Copia Menu"}
                 </button>
               )}
               <button className="btn btn-secondary" onClick={() => setShowCopyDialog(false)} disabled={copying}>
-                Cancel
+                Annulla
               </button>
             </div>
           </div>
@@ -174,9 +174,9 @@ export function MenuView() {
 
       {showDeleteConfirm && (
         <ConfirmDialog
-          title="Delete Menu"
-          message={`Delete the menu for ${formatDate(menu.date)}? This cannot be undone.`}
-          confirmLabel="Delete"
+          title="Elimina Menu"
+          message={`Eliminare il menu del ${formatDate(menu.date)}? Questa azione non può essere annullata.`}
+          confirmLabel="Elimina"
           danger
           onConfirm={handleDelete}
           onCancel={() => setShowDeleteConfirm(false)}

@@ -8,17 +8,17 @@ export const CATEGORY_ORDER: DishCategory[] = [
 ];
 
 export const CATEGORY_LABELS: Record<DishCategory, string> = {
-  APPETIZER: "Appetizer",
-  MAIN_COURSE: "Main Course",
-  SIDE: "Side",
-  DESSERT: "Dessert",
+  APPETIZER: "Antipasto",
+  MAIN_COURSE: "Piatto Principale",
+  SIDE: "Contorno",
+  DESSERT: "Dolce",
 };
 
 export const CATEGORY_LABELS_PLURAL: Record<DishCategory, string> = {
-  APPETIZER: "Appetizers",
-  MAIN_COURSE: "Main Courses",
-  SIDE: "Sides",
-  DESSERT: "Desserts",
+  APPETIZER: "Antipasti",
+  MAIN_COURSE: "Piatti Principali",
+  SIDE: "Contorni",
+  DESSERT: "Dolci",
 };
 
 export interface Allergen {
@@ -30,6 +30,10 @@ export interface Dish {
   id: number;
   name: string;
   description: string | null;
+  name_en: string | null;
+  description_en: string | null;
+  name_de: string | null;
+  description_de: string | null;
   category: DishCategory;
   price: number;
   cost: number;
@@ -42,6 +46,10 @@ export interface Dish {
 export interface DishInput {
   name: string;
   description: string | null;
+  name_en: string | null;
+  description_en: string | null;
+  name_de: string | null;
+  description_de: string | null;
   category: DishCategory;
   price: number;
   cost: number;

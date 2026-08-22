@@ -7,6 +7,7 @@ from app.auth import get_current_username
 from app.database import get_db
 from app.models.allergen import Allergen
 from app.models.dish import Dish, DishCategory
+from app.models.menu import MenuDish
 from app.schemas.dish import DishCreate, DishResponse, DishUpdate
 
 router = APIRouter(prefix="/api/dishes", tags=["dishes"])
@@ -87,6 +88,12 @@ def delete_dish(dish_id: int, db: Session = Depends(get_db), username: str = Dep
     dish = db.query(Dish).filter(Dish.id == dish_id).first()
     if dish is None:
         raise HTTPException(status_code=404, detail="Dish not found.")
+    in_use = db.query(MenuDish).filter(MenuDish.dish_id == dish_id).first() is not None
+    if in_use:
+        raise HTTPException(
+            status_code=409,
+            detail="This dish is used in one or more menus. Remove it from those menus before deleting it.",
+        )
     db.delete(dish)
     db.commit()
     return None

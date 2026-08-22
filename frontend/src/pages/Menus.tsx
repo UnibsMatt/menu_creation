@@ -21,16 +21,16 @@ export function Menus() {
     menusApi
       .list()
       .then(setMenus)
-      .catch(() => setError("Unable to load menus."))
+      .catch(() => setError("Impossibile caricare i menu."))
       .finally(() => setLoading(false));
   }, []);
 
   return (
     <div>
       <div className="page-header">
-        <h1>Daily Menus</h1>
+        <h1>Menu Giornalieri</h1>
         <Link className="btn" to="/menus/new">
-          + New Menu
+          + Nuovo Menu
         </Link>
       </div>
 
@@ -38,19 +38,19 @@ export function Menus() {
 
       <div className="card">
         {loading ? (
-          <div className="loading-state">Loading menus...</div>
+          <div className="loading-state">Caricamento menu...</div>
         ) : menus.length === 0 ? (
           <div className="empty-state">
-            No menus yet. Create your first daily menu to get started.
+            Nessun menu ancora. Crea il tuo primo menu giornaliero per iniziare.
           </div>
         ) : (
           <div className="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>Date</th>
-                  <th>Title</th>
-                  <th>Dishes</th>
+                  <th>Data</th>
+                  <th>Titolo</th>
+                  <th>Piatti</th>
                   <th></th>
                 </tr>
               </thead>
@@ -62,7 +62,7 @@ export function Menus() {
                     <td>{menu.dish_count}</td>
                     <td>
                       <Link className="btn btn-secondary btn-sm" to={`/menus/${menu.id}`}>
-                        Open
+                        Apri
                       </Link>
                     </td>
                   </tr>

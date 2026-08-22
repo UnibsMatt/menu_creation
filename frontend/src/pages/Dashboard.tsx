@@ -39,14 +39,14 @@ export function Dashboard() {
         if (err instanceof ApiError && err.status === 404) {
           setTodayMenu(null);
         } else {
-          setError("Unable to load today's menu.");
+          setError("Impossibile caricare il menu di oggi.");
         }
       });
 
     menusApi
       .list()
       .then((menus) => !cancelled && setRecentMenus(menus.slice(0, 6)))
-      .catch(() => !cancelled && setError("Unable to load recent menus."));
+      .catch(() => !cancelled && setError("Impossibile caricare i menu recenti."));
 
     dishesApi
       .list()
@@ -66,35 +66,35 @@ export function Dashboard() {
   return (
     <div>
       <div className="page-header">
-        <h1>Restaurant Menu</h1>
+        <h1>Menu Ristorante</h1>
       </div>
 
       {error && <div className="alert alert-error">{error}</div>}
 
       <div className="card">
-        <h2 style={{ marginTop: 0 }}>Today's Menu</h2>
+        <h2 style={{ marginTop: 0 }}>Menu di Oggi</h2>
         <p className="text-muted">{formatDate(today)}</p>
 
-        {todayMenu === undefined && <p className="text-muted">Loading...</p>}
+        {todayMenu === undefined && <p className="text-muted">Caricamento...</p>}
 
         {todayMenu === null && (
           <>
-            <p>No menu has been created for today yet.</p>
+            <p>Non è ancora stato creato un menu per oggi.</p>
             <Link className="btn" to={`/menus/new?date=${today}`}>
-              Create Today's Menu
+              Crea il Menu di Oggi
             </Link>
           </>
         )}
 
         {todayMenu && (
           <>
-            <p>{todayMenu.dishes.length} dishes selected</p>
+            <p>{todayMenu.dishes.length} piatti selezionati</p>
             <div className="btn-row">
               <Link className="btn" to={`/menus/${todayMenu.id}`}>
-                Open Menu
+                Apri Menu
               </Link>
               <Link className="btn btn-secondary" to={`/print/menu/${todayMenu.id}`}>
-                Print
+                Stampa
               </Link>
             </div>
           </>
@@ -103,36 +103,36 @@ export function Dashboard() {
 
       <div className="grid grid-3">
         <div className="card">
-          <div className="text-muted">Dishes in Library</div>
+          <div className="text-muted">Piatti in Archivio</div>
           <div className="dashboard-stat">{dishCount ?? "—"}</div>
-          <Link to="/dishes">Manage Dishes</Link>
+          <Link to="/dishes">Gestisci Piatti</Link>
         </div>
         <div className="card">
-          <div className="text-muted">Restaurant</div>
+          <div className="text-muted">Ristorante</div>
           <div style={{ fontWeight: 700, fontSize: "1.1rem", margin: "0.4rem 0" }}>
             {restaurant?.name ?? "—"}
           </div>
-          <Link to="/settings">Restaurant Settings</Link>
+          <Link to="/settings">Impostazioni Ristorante</Link>
         </div>
         <div className="card">
-          <div className="text-muted">Recent Menus</div>
+          <div className="text-muted">Menu Recenti</div>
           <div className="dashboard-stat">{recentMenus.length}</div>
-          <Link to="/menus">View All Menus</Link>
+          <Link to="/menus">Vedi Tutti i Menu</Link>
         </div>
       </div>
 
       <div className="card">
-        <h2 style={{ marginTop: 0 }}>Recent Menus</h2>
-        {recentMenus.length === 0 && <p className="text-muted">No menus created yet.</p>}
+        <h2 style={{ marginTop: 0 }}>Menu Recenti</h2>
+        {recentMenus.length === 0 && <p className="text-muted">Nessun menu creato ancora.</p>}
         {recentMenus.map((menu) => (
           <div className="card-row" key={menu.id} style={{ padding: "0.5rem 0", borderBottom: "1px solid #f0ece6" }}>
             <div>
               <strong>{formatDate(menu.date)}</strong>{" "}
               <span className="text-muted">{menu.title}</span>
-              <span className="text-muted"> · {menu.dish_count} dishes</span>
+              <span className="text-muted"> · {menu.dish_count} piatti</span>
             </div>
             <Link className="btn btn-secondary btn-sm" to={`/menus/${menu.id}`}>
-              Open
+              Apri
             </Link>
           </div>
         ))}
@@ -140,10 +140,10 @@ export function Dashboard() {
 
       <div className="btn-row">
         <Link className="btn btn-secondary" to="/dishes">
-          Manage Dishes
+          Gestisci Piatti
         </Link>
         <Link className="btn btn-secondary" to="/settings">
-          Restaurant Settings
+          Impostazioni Ristorante
         </Link>
       </div>
     </div>

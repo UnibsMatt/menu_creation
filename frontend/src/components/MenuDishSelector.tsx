@@ -76,7 +76,7 @@ export function MenuDishSelector({ dishes, selected, onChange }: MenuDishSelecto
                     type="button"
                     onClick={() => move(dish, -1)}
                     disabled={idx === 0}
-                    aria-label="Move up"
+                    aria-label="Sposta su"
                   >
                     ▲
                   </button>
@@ -84,7 +84,7 @@ export function MenuDishSelector({ dishes, selected, onChange }: MenuDishSelecto
                     type="button"
                     onClick={() => move(dish, 1)}
                     disabled={idx === selectedInCategory.length - 1}
-                    aria-label="Move down"
+                    aria-label="Sposta giù"
                   >
                     ▼
                   </button>

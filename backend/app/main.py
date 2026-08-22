@@ -5,6 +5,7 @@ from fastapi import FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
+from sqlalchemy import inspect, text
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.database import Base, SessionLocal, engine
@@ -44,11 +45,29 @@ def handle_unexpected_error(request: Request, exc: Exception):
     )
 
 
+def _ensure_dish_translation_columns() -> None:
+    inspector = inspect(engine)
+    if "dishes" not in inspector.get_table_names():
+        return
+    existing_columns = {col["name"] for col in inspector.get_columns("dishes")}
+    new_columns = {
+        "name_en": "VARCHAR(200)",
+        "description_en": "TEXT",
+        "name_de": "VARCHAR(200)",
+        "description_de": "TEXT",
+    }
+    with engine.begin() as conn:
+        for column_name, column_type in new_columns.items():
+            if column_name not in existing_columns:
+                conn.execute(text(f"ALTER TABLE dishes ADD COLUMN {column_name} {column_type}"))
+
+
 def _wait_for_db_and_init(retries: int = 30, delay_seconds: float = 2.0) -> None:
     last_error = None
     for attempt in range(1, retries + 1):
         try:
             Base.metadata.create_all(bind=engine)
+            _ensure_dish_translation_columns()
             db = SessionLocal()
             try:
                 seed_database(db)

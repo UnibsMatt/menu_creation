@@ -27,7 +27,7 @@ export function Settings() {
           image_url: r.image_url,
         });
       })
-      .catch(() => setError("Unable to load restaurant settings."))
+      .catch(() => setError("Impossibile caricare le impostazioni del ristorante."))
       .finally(() => setLoading(false));
   }, []);
 
@@ -44,7 +44,7 @@ export function Settings() {
       const { url } = await restaurantApi.uploadImage(file);
       updateField("image_url", url);
     } catch {
-      setError("Unable to upload the image. Please try again.");
+      setError("Impossibile caricare l'immagine. Riprova.");
     } finally {
       setUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = "";
@@ -60,20 +60,20 @@ export function Settings() {
     try {
       const updated = await restaurantApi.update(form);
       setRestaurant(updated);
-      setSuccess("Restaurant settings saved.");
+      setSuccess("Impostazioni del ristorante salvate.");
     } catch {
-      setError("Unable to save restaurant settings. Please try again.");
+      setError("Impossibile salvare le impostazioni del ristorante. Riprova.");
     } finally {
       setSaving(false);
     }
   }
 
-  if (loading || !form) return <div className="loading-state">Loading...</div>;
+  if (loading || !form) return <div className="loading-state">Caricamento...</div>;
 
   return (
     <div>
       <div className="page-header">
-        <h1>Restaurant Settings</h1>
+        <h1>Impostazioni Ristorante</h1>
       </div>
 
       {error && <div className="alert alert-error">{error}</div>}
@@ -82,7 +82,7 @@ export function Settings() {
       <form className="card" onSubmit={handleSubmit}>
         <div className="grid grid-2">
           <div className="form-field">
-            <label htmlFor="r-name">Restaurant Name</label>
+            <label htmlFor="r-name">Nome del Ristorante</label>
             <input
               id="r-name"
               type="text"
@@ -92,7 +92,7 @@ export function Settings() {
             />
           </div>
           <div className="form-field">
-            <label htmlFor="r-phone">Phone</label>
+            <label htmlFor="r-phone">Telefono</label>
             <input
               id="r-phone"
               type="text"
@@ -103,7 +103,7 @@ export function Settings() {
         </div>
 
         <div className="form-field">
-          <label htmlFor="r-address">Address</label>
+          <label htmlFor="r-address">Indirizzo</label>
           <input
             id="r-address"
             type="text"
@@ -123,7 +123,7 @@ export function Settings() {
             />
           </div>
           <div className="form-field">
-            <label htmlFor="r-website">Website</label>
+            <label htmlFor="r-website">Sito Web</label>
             <input
               id="r-website"
               type="text"
@@ -134,7 +134,7 @@ export function Settings() {
         </div>
 
         <div className="form-field">
-          <label htmlFor="r-description">Short Description</label>
+          <label htmlFor="r-description">Breve Descrizione</label>
           <textarea
             id="r-description"
             value={form.description ?? ""}
@@ -143,21 +143,21 @@ export function Settings() {
         </div>
 
         <div className="form-field">
-          <label>Restaurant Image / Logo</label>
+          <label>Immagine / Logo del Ristorante</label>
           {form.image_url && (
             <div style={{ marginBottom: "0.75rem" }}>
               <img
                 src={form.image_url}
-                alt="Restaurant"
+                alt="Ristorante"
                 style={{ maxHeight: "120px", borderRadius: "var(--radius)", border: "1px solid var(--color-border)" }}
               />
             </div>
           )}
           <input ref={fileInputRef} type="file" accept="image/*" onChange={handleImageUpload} />
-          {uploading && <div className="text-muted">Uploading...</div>}
+          {uploading && <div className="text-muted">Caricamento in corso...</div>}
           <div className="form-field" style={{ marginTop: "0.75rem" }}>
             <label htmlFor="r-image-url" className="text-muted" style={{ fontWeight: "normal" }}>
-              Or paste an image URL
+              Oppure incolla un URL immagine
             </label>
             <input
               id="r-image-url"
@@ -171,7 +171,7 @@ export function Settings() {
 
         <div className="form-actions">
           <button type="submit" className="btn" disabled={saving}>
-            {saving ? "Saving..." : "Save Settings"}
+            {saving ? "Salvataggio..." : "Salva Impostazioni"}
           </button>
         </div>
       </form>

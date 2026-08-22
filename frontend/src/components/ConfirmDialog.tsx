@@ -12,7 +12,7 @@ interface ConfirmDialogProps {
 export function ConfirmDialog({
   title,
   message,
-  confirmLabel = "Confirm",
+  confirmLabel = "Conferma",
   danger = false,
   onConfirm,
   onCancel,
@@ -27,7 +27,7 @@ export function ConfirmDialog({
             {confirmLabel}
           </button>
           <button className="btn btn-secondary" onClick={onCancel}>
-            Cancel
+            Annulla
           </button>
         </div>
       </div>

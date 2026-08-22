@@ -1,5 +1,6 @@
 import React from "react";
 import { Allergen } from "../types";
+import { getAllergenIcon } from "../utils/allergenIcons";
 
 interface AllergenSelectProps {
   allergens: Allergen[];
@@ -25,7 +26,7 @@ export function AllergenSelect({ allergens, selectedIds, onChange }: AllergenSel
             checked={selectedIds.includes(allergen.id)}
             onChange={() => toggle(allergen.id)}
           />
-          {allergen.name}
+          <span aria-hidden="true">{getAllergenIcon(allergen.name)}</span> {allergen.name}
         </label>
       ))}
     </div>
