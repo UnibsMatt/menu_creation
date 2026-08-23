@@ -111,7 +111,7 @@ export function PrintMenu() {
               <h2>{CATEGORY_LABELS_PLURAL_I18N[lang][category]}</h2>
               <div
                 className={
-                  category === "SIDE" || category === "DESSERT" || category === "BAR"
+                  category === "SIDE" || category === "DESSERT"
                     ? "menu-dish-list menu-dish-list-compact"
                     : "menu-dish-list"
                 }

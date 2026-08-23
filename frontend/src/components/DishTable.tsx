@@ -1,7 +1,7 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
+import { Pencil, Trash2 } from "lucide-react";
 import { CATEGORY_LABELS, Dish } from "../types";
-import { getAllergenIcon } from "../utils/allergenIcons";
 
 interface DishTableProps {
   dishes: Dish[];
@@ -24,63 +24,51 @@ export function DishTable({ dishes, onDelete }: DishTableProps) {
             <th>Categoria</th>
             <th>Prezzo</th>
             <th>Costo</th>
-            <th>Margine</th>
-            <th>Allergeni</th>
             <th>Stato</th>
             <th></th>
           </tr>
         </thead>
         <tbody>
-          {dishes.map((dish) => {
-            const margin = dish.price - dish.cost;
-            const marginPct = dish.price > 0 ? (margin / dish.price) * 100 : 0;
-            return (
-              <tr key={dish.id}>
-                <td>
-                  <strong>{dish.name}</strong>
-                  {dish.description && (
-                    <div className="text-muted" style={{ fontSize: "0.82rem" }}>
-                      {dish.description}
-                    </div>
-                  )}
-                </td>
-                <td>{CATEGORY_LABELS[dish.category]}</td>
-                <td>€{dish.price.toFixed(2)}</td>
-                <td>€{dish.cost.toFixed(2)}</td>
-                <td className={margin >= 0 ? "margin-positive" : "margin-negative"}>
-                  €{margin.toFixed(2)} ({marginPct.toFixed(0)}%)
-                </td>
-                <td>
-                  {dish.allergens.length > 0 ? (
-                    <span className="allergen-icons">
-                      {dish.allergens.map((a) => (
-                        <span key={a.id} title={a.name} aria-label={a.name}>
-                          {getAllergenIcon(a.name)}
-                        </span>
-                      ))}
-                    </span>
-                  ) : (
-                    <span className="text-muted">Nessuno</span>
-                  )}
-                </td>
-                <td>
-                  <span className={dish.active ? "badge badge-success" : "badge badge-muted"}>
-                    {dish.active ? "Attivo" : "Non attivo"}
-                  </span>
-                </td>
-                <td>
-                  <div className="btn-row">
-                    <button className="btn btn-secondary btn-sm" onClick={() => navigate(`/dishes/${dish.id}/edit`)}>
-                      Modifica
-                    </button>
-                    <button className="btn btn-danger btn-sm" onClick={() => onDelete(dish)}>
-                      Elimina
-                    </button>
+          {dishes.map((dish) => (
+            <tr key={dish.id}>
+              <td>
+                <strong>{dish.name}</strong>
+                {dish.description && (
+                  <div className="text-muted" style={{ fontSize: "0.82rem" }}>
+                    {dish.description}
                   </div>
-                </td>
-              </tr>
-            );
-          })}
+                )}
+              </td>
+              <td>{CATEGORY_LABELS[dish.category]}</td>
+              <td>€{dish.price.toFixed(2)}</td>
+              <td>€{dish.cost.toFixed(2)}</td>
+              <td>
+                <span className={dish.active ? "badge badge-success" : "badge badge-muted"}>
+                  {dish.active ? "Attivo" : "Non attivo"}
+                </span>
+              </td>
+              <td>
+                <div className="btn-row">
+                  <button
+                    className="btn btn-secondary btn-sm btn-icon"
+                    title="Modifica"
+                    aria-label="Modifica"
+                    onClick={() => navigate(`/dishes/${dish.id}/edit`)}
+                  >
+                    <Pencil size={16} />
+                  </button>
+                  <button
+                    className="btn btn-danger btn-sm btn-icon"
+                    title="Elimina"
+                    aria-label="Elimina"
+                    onClick={() => onDelete(dish)}
+                  >
+                    <Trash2 size={16} />
+                  </button>
+                </div>
+              </td>
+            </tr>
+          ))}
         </tbody>
       </table>
     </div>

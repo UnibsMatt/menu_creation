@@ -14,7 +14,7 @@ export function Navbar() {
   return (
     <nav className="navbar no-print">
       <NavLink to="/" className="navbar-brand">
-        Menu Ristorante
+        Crocedomini
       </NavLink>
       <div className="navbar-links">
         <NavLink to="/" end className={({ isActive }) => (isActive ? "active" : "")}>

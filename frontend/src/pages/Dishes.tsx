@@ -1,10 +1,26 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { Download, Upload } from "lucide-react";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { DishTable } from "../components/DishTable";
 import { ApiError } from "../services/api";
 import { dishesApi } from "../services/resources";
-import { CATEGORY_LABELS, CATEGORY_ORDER, Dish, DishCategory } from "../types";
+import { CATEGORY_LABELS, CATEGORY_ORDER, Dish, DishCategory, DishInput } from "../types";
+import { parseCsv, toCsv } from "../utils/csv";
+
+const CSV_HEADERS = [
+  "id",
+  "name",
+  "description",
+  "name_en",
+  "description_en",
+  "name_de",
+  "description_de",
+  "category",
+  "price",
+  "cost",
+  "active",
+];
 
 export function Dishes() {
   const [dishes, setDishes] = useState<Dish[]>([]);
@@ -14,6 +30,8 @@ export function Dishes() {
   const [category, setCategory] = useState<DishCategory | "">("");
   const [activeOnly, setActiveOnly] = useState(false);
   const [pendingDelete, setPendingDelete] = useState<Dish | null>(null);
+  const [importing, setImporting] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   function load() {
     setLoading(true);
@@ -46,13 +64,127 @@ export function Dishes() {
     }
   }
 
+  function exportCsv() {
+    const rows = dishes.map((dish) => [
+      String(dish.id),
+      dish.name,
+      dish.description ?? "",
+      dish.name_en ?? "",
+      dish.description_en ?? "",
+      dish.name_de ?? "",
+      dish.description_de ?? "",
+      dish.category,
+      dish.price.toFixed(2),
+      dish.cost.toFixed(2),
+      String(dish.active),
+    ]);
+    const csv = toCsv(CSV_HEADERS, rows);
+    const blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `piatti-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function triggerImport() {
+    fileInputRef.current?.click();
+  }
+
+  async function handleImportFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+
+    const text = await file.text();
+    const rows = parseCsv(text);
+    if (rows.length === 0) return;
+
+    const [header, ...dataRows] = rows;
+    const colIndex = (name: string) => header.findIndex((h) => h.trim().toLowerCase() === name);
+    const idx = {
+      id: colIndex("id"),
+      name: colIndex("name"),
+      description: colIndex("description"),
+      name_en: colIndex("name_en"),
+      description_en: colIndex("description_en"),
+      name_de: colIndex("name_de"),
+      description_de: colIndex("description_de"),
+      category: colIndex("category"),
+      price: colIndex("price"),
+      cost: colIndex("cost"),
+      active: colIndex("active"),
+    };
+
+    if (idx.name === -1 || idx.category === -1 || idx.price === -1 || idx.cost === -1) {
+      setError("Il file CSV deve contenere almeno le colonne name, category, price e cost.");
+      return;
+    }
+
+    const field = (row: string[], i: number) => (i >= 0 && i < row.length ? row[i].trim() : "");
+
+    setImporting(true);
+    setError(null);
+    try {
+      for (const row of dataRows) {
+        const name = field(row, idx.name);
+        if (!name) continue;
+        const idValue = field(row, idx.id);
+        const id = idValue ? Number(idValue) : NaN;
+        const input: DishInput = {
+          name,
+          description: field(row, idx.description) || null,
+          name_en: field(row, idx.name_en) || null,
+          description_en: field(row, idx.description_en) || null,
+          name_de: field(row, idx.name_de) || null,
+          description_de: field(row, idx.description_de) || null,
+          category: (field(row, idx.category) || "MAIN_COURSE") as DishCategory,
+          price: Number(field(row, idx.price)) || 0,
+          cost: Number(field(row, idx.cost)) || 0,
+          active: field(row, idx.active).toLowerCase() !== "false",
+          allergen_ids: [],
+        };
+
+        const existing = Number.isFinite(id) && dishes.some((d) => d.id === id);
+        if (existing) {
+          await dishesApi.update(id, input);
+        } else {
+          await dishesApi.create(input);
+        }
+      }
+      load();
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Impossibile importare il file CSV.");
+    } finally {
+      setImporting(false);
+    }
+  }
+
   return (
     <div>
       <div className="page-header">
         <h1>Piatti</h1>
-        <Link className="btn" to="/dishes/new">
-          + Nuovo Piatto
-        </Link>
+        <div className="btn-row">
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".csv,text/csv"
+            style={{ display: "none" }}
+            onChange={handleImportFile}
+          />
+          <button className="btn btn-secondary" onClick={triggerImport} disabled={importing}>
+            <Upload size={16} />
+            {importing ? "Importazione..." : "Importa CSV"}
+          </button>
+          <button className="btn btn-secondary" onClick={exportCsv} disabled={dishes.length === 0}>
+            <Download size={16} />
+            Esporta CSV
+          </button>
+          <Link className="btn" to="/dishes/new">
+            + Nuovo Piatto
+          </Link>
+        </div>
       </div>
 
       {error && <div className="alert alert-error">{error}</div>}
